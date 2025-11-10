@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Carbon Footprint & Offset Platform</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans min-h-screen flex flex-col">
+
+<!-- Navbar -->
+<nav class="bg-slate-800 p-4 flex justify-between items-center shadow-lg">
+  <h1 class="text-2xl font-bold text-emerald-400">🌱 AI Carbon Optimizer</h1>
+  <div class="space-x-4">
+    <a href="#home" onclick="showSection('home')" class="hover:text-emerald-500">Home</a>
+    <a href="#dashboard" onclick="showSection('dashboard')" class="hover:text-emerald-500">Dashboard</a>
+    <a href="#reports" onclick="showSection('reports')" class="hover:text-emerald-500">Reports</a>
+    <a href="#charts" onclick="showSection('charts')" class="hover:text-emerald-500">Charts</a>
+    <a href="#profile" onclick="showSection('profile')" class="hover:text-emerald-500">Profile</a>
+    <a href="#admin" onclick="showSection('admin')" class="hover:text-emerald-500">Admin</a>
+  </div>
+</nav>
+
+<main class="flex-grow px-6 py-8">
+
+  <!-- Home / Input Section -->
+  <section id="home" class="section">
+    <div class="bg-slate-800 rounded-2xl shadow-lg max-w-xl mx-auto p-8">
+      <h2 class="text-2xl font-bold text-emerald-400 mb-6 text-center">Enter Your Daily Activity</h2>
+      <form id="footprintForm" class="space-y-4">
+        <div>
+          <label>Transport Distance (km/day)</label>
+          <input type="number" step="any" id="transport" class="w-full rounded px-3 py-2 text-slate-900"/>
+        </div>
+        <div>
+          <label>Electricity Usage (kWh/day)</label>
+          <input type="number" step="any" id="electricity" class="w-full rounded px-3 py-2 text-slate-900"/>
+        </div>
+        <div>
+          <label>Waste Generated (kg/week)</label>
+          <input type="number" step="any" id="waste" class="w-full rounded px-3 py-2 text-slate-900"/>
+        </div>
+        <div>
+          <label>User Type</label>
+          <select id="userType" class="w-full rounded px-3 py-2 text-slate-900">
+            <option value="individual">Individual</option>
+            <option value="commercial">Commercial</option>
+          </select>
+        </div>
+
+        <!-- Carbon Offsetting Options -->
+        <div>
+          <label>Offset Actions</label>
+          <select id="offsetType" class="w-full rounded px-3 py-2 text-slate-900">
+            <option value="none">None</option>
+            <option value="trees">Plant Trees</option>
+            <option value="credits">Buy Carbon Credits</option>
+            <option value="renewables">Renewable Contribution</option>
+          </select>
+        </div>
+        <div>
+          <label>Offset Amount</label>
+          <input type="number" step="any" id="offsetAmount" placeholder="Number of trees / kg CO₂ / $"
+            class="w-full rounded px-3 py-2 text-slate-900"/>
+        </div>
+
+        <button type="button" onclick="calculateFootprint()" class="bg-emerald-500 hover:bg-emerald-600 w-full py-2 rounded font-semibold mt-4">Predict Footprint & Offset</button>
+      </form>
+
+      <!-- Results -->
+      <div id="resultBox" class="mt-6 hidden bg-slate-700 p-4 rounded-lg">
+        <p class="text-xl font-semibold">Estimated Carbon Footprint:</p>
+        <p id="footprintResult" class="text-3xl font-bold text-emerald-400 mt-2"></p>
+        <p id="adviceText" class="mt-2"></p>
+        <p id="offsetText" class="mt-2 font-semibold text-emerald-300"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Dashboard Section -->
+  <section id="dashboard" class="section hidden p-4">
+    <h2 class="text-2xl font-bold text-emerald-400 mb-4">Dashboard</h2>
+    <p>Overview of carbon emissions, offsets, and trends.</p>
+    <div id="dashboardSummary" class="mt-4"></div>
+  </section>
+
+  <!-- Reports Section -->
+  <section id="reports" class="section hidden p-4">
+    <h2 class="text-2xl font-bold text-emerald-400 mb-4">Reports</h2>
+    <div id="barChart" style="height:300px;"></div>
+  </section>
+
+  <!-- Charts Section -->
+  <section id="charts" class="section hidden p-4">
+    <h2 class="text-2xl font-bold text-emerald-400 mb-4">Charts</h2>
+    <div id="lineChart" style="height:300px;"></div>
+  </section>
+
+  <!-- Profile Section -->
+  <section id="profile" class="section hidden p-4">
+    <h2 class="text-2xl font-bold text-emerald-400 mb-4">Profile</h2>
+    <p>User info, subscription type, and personal carbon targets.</p>
+  </section>
+
+  <!-- Admin Section -->
+  <section id="admin" class="section hidden p-4">
+    <h2 class="text-2xl font-bold text-emerald-400 mb-4">Admin Panel</h2>
+    <p>Manage users, review reports, and set global sustainability targets.</p>
+  </section>
+
+</main>
+
+<footer class="bg-slate-800 text-slate-300 text-center py-4 text-sm">
+  © 2025 AI Carbon Optimizer · Built with Flask & TailwindCSS
+</footer>
+
+<script>
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+}
+
+// AI-powered footprint + offset calculation
+function calculateFootprint() {
+  const transport = parseFloat(document.getElementById("transport").value) || 0;
+  const electricity = parseFloat(document.getElementById("electricity").value) || 0;
+  const waste = parseFloat(document.getElementById("waste").value) || 0;
+  const userType = document.getElementById("userType").value;
+  const offsetType = document.getElementById("offsetType").value;
+  const offsetAmount = parseFloat(document.getElementById("offsetAmount").value) || 0;
+
+  // AI prediction logic (example coefficients)
+  let footprint = (transport*0.21 + electricity*0.5 + waste*0.3).toFixed(2);
+
+  let advice = "";
+  if(footprint < 5) advice="Low footprint — maintain sustainable habits!";
+  else if(footprint < 10) advice="Moderate footprint — reduce usage or offset!";
+  else advice="High footprint — adopt renewable energy & offset!";
+
+  // Calculate effective offset
+  let offsetEffect = 0;
+  if(offsetType === "trees") offsetEffect = offsetAmount * 0.5;
+  else if(offsetType === "credits") offsetEffect = offsetAmount;
+  else if(offsetType === "renewables") offsetEffect = offsetAmount * 0.8;
+
+  let netFootprint = (footprint - offsetEffect).toFixed(2);
+  let offsetMsg = offsetEffect > 0 ? `After offsets, net footprint: ${netFootprint} kg CO₂/day` : "No offsets applied.";
+
+  document.getElementById("footprintResult").innerText = footprint + " kg CO₂/day";
+  document.getElementById("adviceText").innerText = advice;
+  document.getElementById("offsetText").innerText = offsetMsg;
+  document.getElementById("resultBox").classList.remove("hidden");
+
+  // Update charts
+  Plotly.newPlot('barChart', [{
+    x: ['Transport','Electricity','Waste','Offset Effect'],
+    y: [transport*0.21, electricity*0.5, waste*0.3, offsetEffect],
+    type:'bar',
+    marker:{color:['#228B22','#32CD32','#ADFF2F','#00CED1']}
+  }]);
+
+  Plotly.newPlot('lineChart', [{x:[1,2,3], y:[footprint, netFootprint, netFootprint*0.95], type:'scatter', mode:'lines+markers'}]);
+}
+</script>
+</body>
+</html>
